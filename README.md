@@ -1,62 +1,82 @@
-# Playwright SauceDemo
+# Playwright SauceDemo — portfólio de QA
 
-Testes automatizados E2E e de API com Playwright e TypeScript.
+[![Playwright Tests](https://github.com/viniciussundays/playwright-saucedemo-tests/actions/workflows/playwright.yml/badge.svg?branch=main)](https://github.com/viniciussundays/playwright-saucedemo-tests/actions/workflows/playwright.yml)
 
-## Pré-requisitos
+Projeto independente de testes com **Playwright e TypeScript**, voltado à qualidade do fluxo de compra do SauceDemo. Apresenta automação e documentação de decisões de QA: riscos, escopo, cenários e limitações.
 
-- Node.js 20 ou superior
-- npm
+## O que este projeto demonstra
 
-## Instalação
+- Planejamento de cenários positivos e negativos para fluxos de negócio.
+- Oito testes E2E no navegador, organizados com Page Object Model.
+- Quatro testes de API em JSONPlaceholder usando o contexto `request` do Playwright.
+- Execução automatizada em pushes e pull requests pelo GitHub Actions.
+- Relatório HTML e configuração de evidências de falha.
+
+**Escopos separados:** os testes de API usam JSONPlaceholder, não uma API interna do SauceDemo. As operações de escrita nesse serviço são simuladas e não comprovam persistência de dados.
+
+## Cobertura atual
+
+| Área | Cenários automatizados |
+| --- | --- |
+| Login | Acesso válido, usuário bloqueado e credenciais inválidas |
+| Carrinho | Inclusão de um produto, inclusão de vários produtos e remoção do último item |
+| Checkout | Conclusão de compra com dados válidos |
+| Inventário | Ordenação por preço crescente |
+| API independente | GET de posts, POST, PUT e DELETE no JSONPlaceholder |
+
+A suíte está configurada para Chromium. A tabela descreve a cobertura implementada, e não cobertura completa do produto nem garantia de aprovação em toda execução.
+
+## Instalação e execução
+
+Pré-requisitos: Node.js 20 ou superior e npm.
 
 ```bash
 npm ci
 npx playwright install chromium
+npm test
 ```
-
-## Execução
 
 ```bash
-npm test          # todos os testes
-npm run test:e2e  # somente E2E
-npm run test:api  # somente API
+npm run test:e2e   # somente E2E do SauceDemo
+npm run test:api   # somente API do JSONPlaceholder
+npm run test:list # lista os testes sem executá-los
+npm run report    # abre o relatório HTML após a execução
 ```
 
-## Relatório
+`BASE_URL` pode sobrescrever o endereço do SauceDemo. O padrão é `https://www.saucedemo.com`. Os testes de API usam seus próprios endereços no JSONPlaceholder.
 
-```bash
-npm run report
-```
+## Resultados e evidências
 
-## Tecnologias
+[Consultar execuções e resultados no GitHub Actions](https://github.com/viniciussundays/playwright-saucedemo-tests/actions/workflows/playwright.yml).
 
-- Playwright
-- TypeScript
-- Page Object Model
-- GitHub Actions
+Ao abrir uma execução, consulte o resultado do job `test` e o artefato `playwright-report`, enquanto disponível. Baixe e extraia o artefato para consultar o relatório HTML. Localmente, execute `npm run report`.
+
+A configuração registra screenshots em falhas, trace na primeira repetição e vídeo de falhas no CI. O workflow publica a pasta do relatório HTML por 30 dias. A disponibilidade de cada evidência depende do resultado e da execução correspondente.
 
 ## Documentação de qualidade
 
 - [Estratégia de testes](docs/estrategia-de-testes.md)
 - [Matriz de riscos](docs/matriz-de-riscos.md)
-- [Casos de teste](docs/casos-de-teste.md)
-- [Relatório de teste exploratório](docs/relatorio-teste-exploratorio.md)
+- [Casos de teste e evolução planejada](docs/casos-de-teste.md)
+- [Roteiro de teste exploratório](docs/relatorio-teste-exploratorio.md)
 - [Exemplo de relatório de bug](docs/exemplo-relatorio-bug.md)
 - [Limitações conhecidas](docs/limitacoes-conhecidas.md)
 
-## Estrutura do projeto
+O roteiro exploratório ainda precisa de execução manual documentada. O exemplo de bug é ilustrativo e não representa defeito confirmado. Os documentos distinguem cenários automatizados de cobertura planejada.
+
+## Estrutura
 
 ```text
-playwright-saucedemo-tests/
-├── .github/workflows/
-├── docs/
-├── pages/
-├── test-data/
-├── tests/
-│   ├── API/
-│   └── e2e/
-├── utils/
-└── playwright.config.ts
+.github/workflows/    execução no GitHub Actions
+docs/                estratégia, riscos, cenários e limitações
+pages/               Page Objects
+test-data/           dados de apoio
+tests/e2e/           cenários do SauceDemo
+tests/API/           exemplos independentes de API
+utils/               utilitários de apoio
+playwright.config.ts configuração de execução e relatórios
 ```
 
+## Autor
 
+[Vinicius Domingos](https://www.linkedin.com/in/vinicius-domingos-b42051155/) — Analista de QA com experiência anterior em suporte técnico e estudante de ADS no IFRS. Este repositório é um projeto de aprofundamento independente.
