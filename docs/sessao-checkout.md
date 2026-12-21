@@ -1,6 +1,16 @@
 # Checkout do SauceDemo · sessão de 21/12/2026
 
-**Resultado** — Os cinco exemplos de checkout atenderam ao esperado nesta sessão. A primeira recomendação de regressão é o **TC14**, que confere o que o comprador vê antes de confirmar.
+**Resultado** — As execuções finais de TC07, TC09, TC10, TC11 e TC14 atenderam aos critérios verificados. O relato de retorno ao login ao abrir o carrinho permanece **inconclusivo**. A primeira recomendação de regressão é o **TC14**, que confere o que o comprador vê antes de confirmar.
+
+## Retorno ao login ao abrir o carrinho · achado inconclusivo
+
+**Esperado.** Após adicionar um produto no inventário e clicar no ícone do carrinho, o comprador deveria ver o item selecionado na mesma sessão.
+
+**Relato de acompanhamento.** Vinicius Domingos acompanhou a execução e relatou que viu o indicador de item adicionado e, ao abrir o carrinho, viu a tela de login. O impacto potencial é a interrupção da compra antes do checkout.
+
+**Evidência e limites.** O histórico registra ações deliberadas de `Reset App State` e `Logout` entre casos. Os registros disponíveis não permitem reconstituir a sequência exata do episódio nem atribuir o retorno ao login a essas ações ou a uma falha da aplicação.
+
+**Reteste interrompido.** A tentativa de verificação terminou antes do clique no carrinho. Não foi possível confirmar nem descartar o ocorrido. Os resultados conformes abaixo se referem apenas às execuções finais dos cinco casos.
 
 ## Como a sessão foi conduzida
 
