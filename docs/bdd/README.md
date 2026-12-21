@@ -7,7 +7,7 @@ A contagem pode estar certa mesmo com o produto errado. Por isso, os exemplos ac
 
 ## Rastreabilidade
 
-A coluna Playwright descreve as verificações presentes no [código E2E](../../tests/e2e/saucedemo.spec.ts). Os arquivos Gherkin são especificações para execução manual, sem integração com o runner. Todos os oito exemplos estão pendentes de execução manual.
+A coluna Playwright descreve as verificações presentes no [código E2E](../../tests/e2e/saucedemo.spec.ts). Os arquivos Gherkin são especificações para execução manual, sem integração com o runner. Os cinco exemplos de checkout (TC07, TC09–TC11 e TC14) foram percorridos na [sessão assistida no navegador de 21/12/2026](../sessao-checkout.md). Os três exemplos de carrinho (TC12 e TC13) seguem pendentes. A sessão não adicionou automação à suíte.
 
 | Risco e caso | O que o Playwright verifica hoje | O que conferir manualmente |
 |---|---|---|

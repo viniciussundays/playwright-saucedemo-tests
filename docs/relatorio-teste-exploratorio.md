@@ -1,5 +1,9 @@
 # Relatório de teste exploratório
 
+## Evidência parcial de checkout
+
+A [sessão assistida de 21/12/2026](sessao-checkout.md) verificou os campos obrigatórios, a recuperação, o resumo e a confirmação em fluxos separados. A execução manual integral do roteiro abaixo continua pendente.
+
 ## Identificação da sessão
 
 - **Produto:** SauceDemo.

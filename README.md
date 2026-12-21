@@ -17,6 +17,7 @@ Projeto independente de testes com **Playwright e TypeScript**, voltado à quali
 ## Evidências de QA
 
 - [Automação Playwright · testes E2E implementados](tests/e2e/saucedemo.spec.ts)
+- [Sessão de checkout · resultados dos cinco exemplos e recomendação de regressão](docs/sessao-checkout.md)
 - [BDD em Gherkin · carrinho, checkout e rastreabilidade dos cenários manuais](docs/bdd/README.md)
 - [SQL para QA · exercício independente de conciliação de pedidos em PostgreSQL](docs/sql/README.md)
 
@@ -68,7 +69,7 @@ A configuração registra screenshots em falhas, trace na primeira repetição e
 - [Exemplo de relatório de bug](docs/exemplo-relatorio-bug.md)
 - [Limitações conhecidas](docs/limitacoes-conhecidas.md)
 
-O roteiro exploratório ainda precisa de execução manual documentada. O exemplo de bug é ilustrativo e não representa defeito confirmado. Os documentos distinguem cenários automatizados de cobertura planejada.
+A sessão assistida cobriu o checkout. O roteiro exploratório completo ainda aguarda execução manual. O exemplo de bug é ilustrativo e não representa defeito confirmado. Os documentos distinguem cenários automatizados de cobertura planejada.
 
 ## Estrutura
 
