@@ -14,6 +14,12 @@ Projeto independente de testes com **Playwright e TypeScript**, voltado à quali
 
 **Escopos separados:** os testes de API usam JSONPlaceholder, não uma API interna do SauceDemo. As operações de escrita nesse serviço são simuladas e não comprovam persistência de dados.
 
+## Evidências de QA
+
+- [Automação Playwright · testes E2E implementados](tests/e2e/saucedemo.spec.ts)
+- [BDD em Gherkin · carrinho, checkout e rastreabilidade dos cenários manuais](docs/bdd/README.md)
+- [SQL para QA · exercício independente de conciliação de pedidos em PostgreSQL](docs/sql/README.md)
+
 ## Cobertura atual
 
 | Área | Cenários automatizados |
