@@ -7,7 +7,7 @@ Projeto independente de testes com **Playwright e TypeScript**, voltado à quali
 ## O que este projeto demonstra
 
 - Planejamento de cenários positivos e negativos para fluxos de negócio.
-- Oito testes E2E no navegador, organizados com Page Object Model.
+- Nove testes E2E no navegador, organizados com Page Object Model.
 - Quatro testes de API em JSONPlaceholder usando o contexto `request` do Playwright.
 - Execução automatizada em pushes e pull requests pelo GitHub Actions.
 - Relatório HTML e configuração de evidências de falha.
@@ -27,7 +27,7 @@ Projeto independente de testes com **Playwright e TypeScript**, voltado à quali
 | --- | --- |
 | Login | Acesso válido, usuário bloqueado e credenciais inválidas |
 | Carrinho | Inclusão de um produto, inclusão de vários produtos e remoção do último item |
-| Checkout | Conclusão de compra com dados válidos |
+| Checkout | Confirmação da compra (TC07) e revisão de itens e totais antes de finalizar (TC14) |
 | Inventário | Ordenação por preço crescente |
 | API independente | GET de posts, POST, PUT e DELETE no JSONPlaceholder |
 
@@ -44,6 +44,7 @@ npm test
 ```
 
 ```bash
+npm run test:e2e -- --grep TC14  # somente revisão do checkout
 npm run test:e2e   # somente E2E do SauceDemo
 npm run test:api   # somente API do JSONPlaceholder
 npm run test:list # lista os testes sem executá-los

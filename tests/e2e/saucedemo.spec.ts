@@ -112,4 +112,66 @@ test.describe('SauceDemo - Testes de Automação', () => {
       expect(numericPrices[i]).toBeLessThanOrEqual(numericPrices[i + 1]);
     }
   });
+
+  test('TC14 - Revisar produtos e total antes de finalizar', async ({ page }) => {
+    function centavos(texto: string, campo: string, prefixo = ''): number {
+      const valor = texto.trim();
+      expect(valor.startsWith(prefixo), campo + ': rótulo inesperado em ' + valor).toBe(true);
+      const moeda = valor.slice(prefixo.length);
+      expect(moeda, campo + ': valor monetário inválido').toMatch(/^\$(0|[1-9]\d*)\.\d{2}$/);
+      const inteiro = Number(moeda.slice(1).replace('.', ''));
+      expect(Number.isSafeInteger(inteiro), campo + ': valor fora da faixa segura').toBe(true);
+      return inteiro;
+    }
+
+    await loginPage.login(validUser.username, validUser.password);
+    await expect(page, 'Login não chegou ao inventário').toHaveURL(/\/inventory\.html$/);
+    const nomes = ['Sauce Labs Backpack', 'Sauce Labs Bike Light'];
+    const produtos = await Promise.all(nomes.map(async nome => {
+      const linha = page.locator('.inventory_item').filter({
+        has: page.getByText(nome, { exact: true })
+      });
+      await expect(linha, nome + ' no inventário').toHaveCount(1);
+      const preco = centavos(await linha.locator('.inventory_item_price').innerText(), nome);
+      return { nome, quantidade: 1, preco };
+    }));
+
+    await inventoryPage.addMultipleProducts(nomes);
+    await expect(inventoryPage.cartBadge).toHaveText('2');
+    await inventoryPage.goToCart();
+    await expect(loginPage.loginButton,
+      'O login reapareceu ao abrir o carrinho').not.toBeVisible();
+    await expect(page, 'Navegação para o carrinho falhou').toHaveURL(/\/cart\.html$/);
+
+    async function conferirItens(etapa: string) {
+      await expect(cartPage.cartItems, etapa + ': quantidade de linhas').toHaveCount(produtos.length);
+      for (const { nome, quantidade, preco } of produtos) {
+        const contexto = etapa + ' · ' + nome;
+        const linha = cartPage.cartItems.filter({ has: page.getByText(nome, { exact: true }) });
+        await expect(linha, contexto + ': item ausente ou duplicado').toHaveCount(1);
+        await expect(linha.locator('.inventory_item_name')).toHaveText(nome);
+        await expect(linha.locator('.cart_quantity'), contexto + ': quantidade').toHaveText(String(quantidade));
+        const valor = await linha.locator('.inventory_item_price').innerText();
+        expect(centavos(valor, contexto), contexto + ': preço unitário em centavos').toBe(preco);
+      }
+    }
+
+    await conferirItens('Carrinho');
+    await cartPage.proceedToCheckout();
+    await expect(page, 'Formulário de checkout não abriu').toHaveURL(/\/checkout-step-one\.html$/);
+    await cartPage.fillCheckoutInfo('Cliente', 'Teste', '12345-678');
+    await expect(page, 'Resumo do checkout não abriu').toHaveURL(/\/checkout-step-two\.html$/);
+    await conferirItens('Resumo');
+
+    const esperado = produtos.reduce((soma, item) => soma + item.quantidade * item.preco, 0);
+    const subtotal = centavos(await page.locator('.summary_subtotal_label').innerText(), 'Subtotal', 'Item total: ');
+    const imposto = centavos(await page.locator('.summary_tax_label').innerText(), 'Imposto', 'Tax: ');
+    const total = centavos(await page.locator('.summary_total_label').innerText(), 'Total', 'Total: ');
+    expect(subtotal, 'Subtotal diferente da soma dos itens em centavos').toBe(esperado);
+    expect(total, 'Total diferente da soma dos itens com o imposto exibido').toBe(esperado + imposto);
+
+    const finalizar = page.locator('[data-test="finish"]');
+    await expect(finalizar).toBeVisible();
+    await expect(finalizar).toBeEnabled();
+  });
 });

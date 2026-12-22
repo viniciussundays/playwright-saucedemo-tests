@@ -16,6 +16,7 @@ O documento também explicita limites e critérios de decisão para evitar que a
 - Atualização do contador do carrinho.
 - Ordenação de produtos por preço.
 - Preenchimento dos dados do comprador.
+- Revisão de dois produtos, preços e totais antes da confirmação (TC14).
 - Conclusão da compra e mensagem de confirmação.
 
 ### Fora do escopo atual

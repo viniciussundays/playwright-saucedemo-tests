@@ -8,10 +8,10 @@
 
 ## Cobertura funcional
 
-- A suíte cobre oito cenários E2E principais, mas não todas as combinações possíveis.
+- A suíte cobre nove cenários E2E principais, mas não todas as combinações possíveis.
 - Campos obrigatórios e limites dos dados de checkout ainda não possuem cobertura automatizada.
 - Logout, acesso direto a páginas autenticadas e persistência de sessão não são validados.
-- O resumo financeiro não é comparado detalhadamente com os itens escolhidos.
+- O TC14 confere os preços e a composição do total com o imposto exibido. A alíquota não é validada.
 - Os demais usuários especiais do SauceDemo não fazem parte da regressão atual.
 
 ## Cobertura técnica

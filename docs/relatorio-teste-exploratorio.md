@@ -21,7 +21,7 @@ A [sessão assistida de 21/12/2026](sessao-checkout.md) verificou os campos obri
 - Investigar o comportamento ao avançar, voltar e interromper o checkout.
 - Explorar combinações de campos vazios, espaços e valores incomuns.
 - Observar mensagens, foco, navegação e possibilidade de recuperação.
-- Identificar situações que os oito cenários automatizados não cobrem.
+- Identificar situações que os nove cenários E2E automatizados não cobrem.
 
 ## Percurso sugerido
 
