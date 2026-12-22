@@ -1,0 +1,66 @@
+name: Matriz de pedidos com Postman CLI
+on:
+  push:
+    branches: [main]
+    paths: ['docs/api-pedidos/matriz.postman_collection.json', '.github/workflows/matriz-pedidos.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  matriz:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    defaults:
+      run:
+        working-directory: docs/api-pedidos
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Instalar Postman CLI no ambiente temporário
+        run: |
+          npm install --prefix "$RUNNER_TEMP/cli" postman-cli
+          echo "$RUNNER_TEMP/cli/node_modules/.bin" >> "$GITHUB_PATH"
+      - name: Executar coleção local sem login
+        run: |
+          postman --version
+          python3 api.py > "$RUNNER_TEMP/banco" 2> "$RUNNER_TEMP/http" &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          for i in {1..50}; do
+            test -s "$RUNNER_TEMP/banco" && break
+            sleep 0.1
+          done
+          test -s "$RUNNER_TEMP/banco"
+          postman collection run ./matriz.postman_collection.json
+      - name: Conferir o arquivo SQLite após encerrar a API
+        run: |
+          python3 - <<'PY'
+          import json, os, re, sqlite3
+          from pathlib import Path
+          tmp = Path(os.environ["RUNNER_TEMP"])
+          arquivo = Path((tmp / "banco").read_text().strip())
+          con = sqlite3.connect(arquivo.as_uri() + "?mode=ro", uri=True)
+          linhas = con.execute("SELECT referencia, itens, total_centavos FROM pedidos").fetchall()
+          banco = {ref: (json.loads(itens), total) for ref, itens, total in linhas}
+          refs = re.findall(r'GET /pedidos/([A-Za-z0-9-]+) HTTP', (tmp / "http").read_text())
+          assert len(refs) == len(set(refs)) == 10
+          casos = json.loads(Path("matriz.postman_collection.json").read_text())["item"][::2]
+          assert len(casos) == 10
+          aceitos = set()
+          for caso, ref in zip(casos, refs):
+              codigo, _, status = caso["name"].split()
+              assert ref.startswith(codigo + "-")
+              pedido = json.loads(caso["request"]["body"]["raw"])
+              if status == "201":
+                  aceitos.add(ref)
+                  assert banco[ref] == (pedido["itens"], pedido["total_centavos"])
+                  print(codigo, "gravado com valores exatos")
+              else:
+                  assert ref not in banco
+                  print(codigo, "ausente")
+          assert set(banco) == aceitos
+          PY

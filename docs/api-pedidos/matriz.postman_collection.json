@@ -1,0 +1,286 @@
+{
+  "info": {
+    "name": "Pedidos | Matriz de quantidade e total",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "if (pm.request.method === \"POST\") {",
+          "    const id = pm.info.requestName.split(\" \")[0];",
+          "    pm.collectionVariables.set(\"refMatriz\", id + \"-\" + pm.variables.replaceIn(\"{{$guid}}\"));",
+          "    const pedido = JSON.parse(pm.variables.replaceIn(pm.request.body.raw));",
+          "    pm.collectionVariables.set(\"pedidoMatriz\", JSON.stringify(pedido));",
+          "}"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const [id, metodo, status] = pm.info.requestName.split(\" \");",
+          "const esperado = Number(status);",
+          "const pedido = JSON.parse(pm.collectionVariables.get(\"pedidoMatriz\"));",
+          "const erros = {400: \"DADOS_INVALIDOS\", 422: \"TOTAL_INCONSISTENTE\", 404: \"PEDIDO_NAO_ENCONTRADO\"};",
+          "pm.test(id + \" \" + metodo + \" HTTP \" + status, () => pm.response.to.have.status(esperado));",
+          "pm.test(id + \" resposta JSON\", () => pm.response.to.be.json);",
+          "pm.test(id + (esperado < 300 ? \" referência, itens, quantidade, preço e total\" : \" código \" + erros[esperado]), () => {",
+          "    const dados = pm.response.json();",
+          "    if (esperado < 300) {",
+          "        pm.expect(dados).to.deep.equal(pedido);",
+          "    } else {",
+          "        pm.expect(dados.erro).to.equal(erros[esperado]);",
+          "    }",
+          "});"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "P01 POST 400",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8765/pedidos",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"referencia\": \"{{refMatriz}}\",\n  \"itens\": [\n    {\n      \"produto\": \"Bloco\",\n      \"quantidade\": 0,\n      \"preco_centavos\": 100\n    }\n  ],\n  \"total_centavos\": 0\n}"
+        }
+      }
+    },
+    {
+      "name": "P01 GET 404",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8765/pedidos/{{refMatriz}}"
+      }
+    },
+    {
+      "name": "P02 POST 400",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8765/pedidos",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"referencia\": \"{{refMatriz}}\",\n  \"itens\": [\n    {\n      \"produto\": \"Bloco\",\n      \"quantidade\": 0,\n      \"preco_centavos\": 100\n    }\n  ],\n  \"total_centavos\": 1\n}"
+        }
+      }
+    },
+    {
+      "name": "P02 GET 404",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8765/pedidos/{{refMatriz}}"
+      }
+    },
+    {
+      "name": "P03 POST 201",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8765/pedidos",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"referencia\": \"{{refMatriz}}\",\n  \"itens\": [\n    {\n      \"produto\": \"Bloco\",\n      \"quantidade\": 1,\n      \"preco_centavos\": 100\n    }\n  ],\n  \"total_centavos\": 100\n}"
+        }
+      }
+    },
+    {
+      "name": "P03 GET 200",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8765/pedidos/{{refMatriz}}"
+      }
+    },
+    {
+      "name": "P04 POST 201",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8765/pedidos",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"referencia\": \"{{refMatriz}}\",\n  \"itens\": [\n    {\n      \"produto\": \"Bloco\",\n      \"quantidade\": 2,\n      \"preco_centavos\": 100\n    }\n  ],\n  \"total_centavos\": 200\n}"
+        }
+      }
+    },
+    {
+      "name": "P04 GET 200",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8765/pedidos/{{refMatriz}}"
+      }
+    },
+    {
+      "name": "P05 POST 400",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8765/pedidos",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"referencia\": \"{{refMatriz}}\",\n  \"itens\": [\n    {\n      \"produto\": \"Bloco\",\n      \"quantidade\": \"2\",\n      \"preco_centavos\": 100\n    }\n  ],\n  \"total_centavos\": 200\n}"
+        }
+      }
+    },
+    {
+      "name": "P05 GET 404",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8765/pedidos/{{refMatriz}}"
+      }
+    },
+    {
+      "name": "P06 POST 422",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8765/pedidos",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"referencia\": \"{{refMatriz}}\",\n  \"itens\": [\n    {\n      \"produto\": \"Bloco\",\n      \"quantidade\": 2,\n      \"preco_centavos\": 100\n    }\n  ],\n  \"total_centavos\": 199\n}"
+        }
+      }
+    },
+    {
+      "name": "P06 GET 404",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8765/pedidos/{{refMatriz}}"
+      }
+    },
+    {
+      "name": "P07 POST 422",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8765/pedidos",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"referencia\": \"{{refMatriz}}\",\n  \"itens\": [\n    {\n      \"produto\": \"Bloco\",\n      \"quantidade\": 2,\n      \"preco_centavos\": 100\n    }\n  ],\n  \"total_centavos\": 201\n}"
+        }
+      }
+    },
+    {
+      "name": "P07 GET 404",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8765/pedidos/{{refMatriz}}"
+      }
+    },
+    {
+      "name": "P08 POST 201",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8765/pedidos",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"referencia\": \"{{refMatriz}}\",\n  \"itens\": [\n    {\n      \"produto\": \"Bloco\",\n      \"quantidade\": 999999999,\n      \"preco_centavos\": 0\n    }\n  ],\n  \"total_centavos\": 0\n}"
+        }
+      }
+    },
+    {
+      "name": "P08 GET 200",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8765/pedidos/{{refMatriz}}"
+      }
+    },
+    {
+      "name": "P09 POST 201",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8765/pedidos",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"referencia\": \"{{refMatriz}}\",\n  \"itens\": [\n    {\n      \"produto\": \"Bloco\",\n      \"quantidade\": 1000000000,\n      \"preco_centavos\": 0\n    }\n  ],\n  \"total_centavos\": 0\n}"
+        }
+      }
+    },
+    {
+      "name": "P09 GET 200",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8765/pedidos/{{refMatriz}}"
+      }
+    },
+    {
+      "name": "P10 POST 400",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8765/pedidos",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"referencia\": \"{{refMatriz}}\",\n  \"itens\": [\n    {\n      \"produto\": \"Bloco\",\n      \"quantidade\": 1000000001,\n      \"preco_centavos\": 0\n    }\n  ],\n  \"total_centavos\": 0\n}"
+        }
+      }
+    },
+    {
+      "name": "P10 GET 404",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8765/pedidos/{{refMatriz}}"
+      }
+    }
+  ]
+}
