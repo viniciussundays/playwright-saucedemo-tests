@@ -4,6 +4,12 @@
 
 Este exercício usa uma API própria em `127.0.0.1:8765` e SQLite. O SauceDemo e o JSONPlaceholder não participam do fluxo. A referência identifica o pedido tanto na URL de consulta quanto na chave primária do banco.
 
+## Matriz complementar de limites e decisões
+
+[Consultar os dez casos e resultados](matriz.md) · [Importar a coleção complementar](matriz.postman_collection.json)
+
+A matriz usa o Postman CLI e verifica a precedência das regras, os limites da quantidade e a persistência. As instruções abaixo continuam valendo para a coleção original com Newman.
+
 ## O que a coleção verifica
 
 Dois cadernos de 1.250 centavos e três canetas de 175 centavos somam **3.025 centavos**. O segundo pedido muda a referência e informa um centavo a mais. Cada POST gera uma referência nova e o GET seguinte usa essa mesma referência.
