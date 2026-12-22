@@ -1,0 +1,57 @@
+name: Pedidos locais com Newman
+on:
+  push:
+    branches: [main]
+    paths: ['docs/api-pedidos/*.py', 'docs/api-pedidos/*.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pedidos:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: docs/api-pedidos
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Executar duas rodadas e conferir o SQLite em modo de leitura
+        run: |
+          python3 api.py > "$RUNNER_TEMP/banco.txt" &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          for i in {1..50}; do
+            test -s "$RUNNER_TEMP/banco.txt" && break
+            sleep 0.1
+          done
+          test -s "$RUNNER_TEMP/banco.txt"
+          for n in 1 2; do
+            npx --yes newman@6.2.1 run pedidos.postman_collection.json -r cli,json --reporter-json-export "$RUNNER_TEMP/$n.json"
+          done
+          kill "$pid"
+          wait "$pid" || true
+          trap - EXIT
+          python3 - <<'PY'
+          import json, os, sqlite3
+          from pathlib import Path
+          tmp = Path(os.environ["RUNNER_TEMP"])
+          db = Path((tmp / "banco.txt").read_text().strip())
+          refs = []
+          for n in (1, 2):
+              run = json.loads((tmp / f"{n}.json").read_text())["run"]
+              assert len(run["executions"]) == 4 and not run["failures"]
+              assert run["stats"]["assertions"]["total"] == 18
+              refs.extend(run["executions"][i]["request"]["url"]["path"][-1] for i in (1, 3))
+          assert len(set(refs)) == 4
+          con = sqlite3.connect(db.as_uri() + "?mode=ro", uri=True)
+          rows = con.execute("SELECT referencia, itens, total_centavos FROM pedidos").fetchall()
+          assert len(rows) == 2 and {r[0] for r in rows} == set(refs[::2])
+          for ref, itens, total in rows:
+              assert total == 3025 and json.loads(itens) == [
+                  dict(produto="Caderno", quantidade=2, preco_centavos=1250),
+                  dict(produto="Caneta", quantidade=3, preco_centavos=175)]
+          print("SQLite após parada: 2 pedidos válidos completos, 0 recusados, 4 referências distintas")
+          PY

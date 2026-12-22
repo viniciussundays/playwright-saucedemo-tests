@@ -1,0 +1,140 @@
+{
+  "info": {
+    "name": "Pedidos | Total e persistência em SQLite",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Criar pedido válido",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8765/pedidos",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"referencia\": \"{{valido}}\",\n  \"itens\": [\n    {\n      \"produto\": \"Caderno\",\n      \"quantidade\": 2,\n      \"preco_centavos\": 1250\n    },\n    {\n      \"produto\": \"Caneta\",\n      \"quantidade\": 3,\n      \"preco_centavos\": 175\n    }\n  ],\n  \"total_centavos\": 3025\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"valido\", \"valido-\" + pm.variables.replaceIn(\"{{$guid}}\"));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Resposta em JSON\", () => pm.response.to.be.json);",
+              "const dados = pm.response.json();",
+              "pm.test(\"Contrato do pedido\", () => pm.expect(dados).to.have.all.keys(\"referencia\", \"itens\", \"total_centavos\"));",
+              "pm.test(\"Referência da criação\", () => pm.expect(dados.referencia).to.equal(pm.collectionVariables.get(\"valido\")));",
+              "pm.test(\"Dois produtos com quantidades e preços exatos\", () => {",
+              "    pm.expect(dados.itens).to.deep.equal([{\"produto\":\"Caderno\",\"quantidade\":2,\"preco_centavos\":1250},{\"produto\":\"Caneta\",\"quantidade\":3,\"preco_centavos\":175}]);",
+              "});",
+              "pm.test(\"Total de 3025 centavos\", () => pm.expect(dados.total_centavos).to.equal(3025));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Consultar pedido gravado",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8765/pedidos/{{valido}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Resposta em JSON\", () => pm.response.to.be.json);",
+              "const dados = pm.response.json();",
+              "pm.test(\"Contrato do pedido\", () => pm.expect(dados).to.have.all.keys(\"referencia\", \"itens\", \"total_centavos\"));",
+              "pm.test(\"Referência da criação\", () => pm.expect(dados.referencia).to.equal(pm.collectionVariables.get(\"valido\")));",
+              "pm.test(\"Dois produtos com quantidades e preços exatos\", () => {",
+              "    pm.expect(dados.itens).to.deep.equal([{\"produto\":\"Caderno\",\"quantidade\":2,\"preco_centavos\":1250},{\"produto\":\"Caneta\",\"quantidade\":3,\"preco_centavos\":175}]);",
+              "});",
+              "pm.test(\"Total de 3025 centavos\", () => pm.expect(dados.total_centavos).to.equal(3025));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Recusar total com um centavo a mais",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8765/pedidos",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"referencia\": \"{{invalido}}\",\n  \"itens\": [\n    {\n      \"produto\": \"Caderno\",\n      \"quantidade\": 2,\n      \"preco_centavos\": 1250\n    },\n    {\n      \"produto\": \"Caneta\",\n      \"quantidade\": 3,\n      \"preco_centavos\": 175\n    }\n  ],\n  \"total_centavos\": 3026\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"invalido\", \"invalido-\" + pm.variables.replaceIn(\"{{$guid}}\"));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status HTTP 422\", () => pm.response.to.have.status(422));",
+              "pm.test(\"Resposta em JSON\", () => pm.response.to.be.json);",
+              "const dados = pm.response.json();",
+              "pm.test(\"Código de erro específico\", () => pm.expect(dados.erro).to.equal(\"TOTAL_INCONSISTENTE\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Confirmar ausência do pedido recusado",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8765/pedidos/{{invalido}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status HTTP 404\", () => pm.response.to.have.status(404));",
+              "pm.test(\"Resposta em JSON\", () => pm.response.to.be.json);",
+              "const dados = pm.response.json();",
+              "pm.test(\"Código de erro específico\", () => pm.expect(dados.erro).to.equal(\"PEDIDO_NAO_ENCONTRADO\"));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
