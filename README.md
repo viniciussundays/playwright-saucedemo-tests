@@ -21,7 +21,6 @@ Projeto independente de testes com **Playwright e TypeScript**, voltado à quali
 - [BDD em Gherkin · carrinho, checkout e rastreabilidade dos cenários manuais](docs/bdd/README.md)
 - [Postman e Newman · API local independente de pedidos com persistência em SQLite](docs/api-pedidos/README.md)
 - [SQL para QA · exercício independente de conciliação de pedidos em PostgreSQL](docs/sql/README.md)
-
 - [API de pedidos · duplicidade, contrato JSON Schema e smoke de desempenho k6 em loopback](docs/api-pedidos/qualidade.md)
 
 ## Cobertura atual
@@ -30,7 +29,7 @@ Projeto independente de testes com **Playwright e TypeScript**, voltado à quali
 | --- | --- |
 | Login | Acesso válido, usuário bloqueado e credenciais inválidas |
 | Carrinho | Inclusão de um produto, inclusão de vários produtos e remoção do último item |
-| Checkout | Confirmação da compra (TC07) campos obrigatórios com recuperação (TC09–TC11) e revisão de itens e totais antes de finalizar (TC14) |
+| Checkout | Confirmação da compra (TC07), campos obrigatórios com recuperação (TC09–TC11) e revisão de itens e totais antes de finalizar (TC14) |
 | Inventário | Ordenação por preço crescente |
 | API independente | GET de posts, POST, PUT e DELETE no JSONPlaceholder |
 
