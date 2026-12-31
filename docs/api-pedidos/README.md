@@ -10,6 +10,10 @@ Este exercício usa uma API própria em `127.0.0.1:8765` e SQLite. O SauceDemo e
 
 A matriz usa o Postman CLI e verifica a precedência das regras, os limites da quantidade e a persistência. As instruções abaixo continuam valendo para a coleção original com Newman.
 
+## Evolução: duplicidade, contrato e desempenho
+
+[Consultar casos, critérios e reprodução da suíte HTTP, JSON Schema e smoke k6](qualidade.md). A coleção original e a matriz de dez casos permanecem inalteradas e seus resultados históricos devem ser apresentados separadamente.
+
 ## O que a coleção verifica
 
 Dois cadernos de 1.250 centavos e três canetas de 175 centavos somam **3.025 centavos**. O segundo pedido muda a referência e informa um centavo a mais. Cada POST gera uma referência nova e o GET seguinte usa essa mesma referência.

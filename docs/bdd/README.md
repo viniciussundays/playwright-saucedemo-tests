@@ -14,7 +14,7 @@ A coluna Playwright descreve as verificações presentes no [código E2E](../../
 | R06 · TC07 | Mensagem de sucesso após finalizar | Percorrer o fluxo válido e observar a confirmação |
 | R05 e R09 · TC12 | TC04 e TC05 conferem contadores 1 e 2 no inventário | Voltar às compras e conferir identidade e quantidade dos dois itens |
 | R05 e R09 · TC13 | TC06 remove pelo inventário e confere o contador de 1 para 0 | Remover no carrinho, navegar, conferir o item restante e recuperar uma remoção acidental |
-| R07 e R09 · TC09–TC11 | Sem assert de campo obrigatório | Bloquear o avanço, identificar a omissão e corrigir só o campo em falta |
+| R07 e R09 · TC09–TC11 | Bloqueio, erro por campo, retenção dos valores, correção isolada e item/preço no resumo | Avaliar a usabilidade da mensagem e confirmar a hipótese de retenção com o produto |
 | R06 e R09 · TC14 | Dois itens por nome, quantidades e preços no carrinho e resumo, subtotal, total com imposto exibido e Finish habilitado e visível | Avaliar a legibilidade da revisão antes de confirmar |
 | R08 · TC08 | Ordenação crescente dos preços no inventário | Fora destas funcionalidades. Ordenação não valida o preço levado ao resumo |
 

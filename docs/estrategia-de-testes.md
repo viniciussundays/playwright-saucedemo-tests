@@ -15,7 +15,7 @@ O documento também explicita limites e critérios de decisão para evitar que a
 - Inclusão e remoção de um ou mais produtos.
 - Atualização do contador do carrinho.
 - Ordenação de produtos por preço.
-- Preenchimento dos dados do comprador.
+- Preenchimento dos dados do comprador e omissão/recuperação dos três campos obrigatórios (TC09–TC11).
 - Revisão de dois produtos, preços e totais antes da confirmação (TC14).
 - Conclusão da compra e mensagem de confirmação.
 
@@ -28,6 +28,8 @@ O documento também explicita limites e critérios de decisão para evitar que a
 - Persistência de pedidos após a conclusão da compra.
 
 Os testes em `tests/API` usam JSONPlaceholder e são uma demonstração independente. Eles não validam uma API do SauceDemo.
+
+Existe também um exercício de API próprio e separado, com verificação de contrato JSON, duplicidade e smoke k6 em loopback: [consultar critérios e limites](api-pedidos/qualidade.md).
 
 ## 3. Abordagem orientada por risco
 

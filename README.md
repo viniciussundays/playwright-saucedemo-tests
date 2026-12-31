@@ -7,7 +7,7 @@ Projeto independente de testes com **Playwright e TypeScript**, voltado à quali
 ## O que este projeto demonstra
 
 - Planejamento de cenários positivos e negativos para fluxos de negócio.
-- Nove testes E2E no navegador, organizados com Page Object Model.
+- Doze testes E2E no navegador, organizados com Page Object Model.
 - Quatro testes de API em JSONPlaceholder usando o contexto `request` do Playwright.
 - Execução automatizada em pushes e pull requests pelo GitHub Actions.
 - Relatório HTML e configuração de evidências de falha.
@@ -21,6 +21,7 @@ Projeto independente de testes com **Playwright e TypeScript**, voltado à quali
 - [BDD em Gherkin · carrinho, checkout e rastreabilidade dos cenários manuais](docs/bdd/README.md)
 - [Postman e Newman · API local independente de pedidos com persistência em SQLite](docs/api-pedidos/README.md)
 - [SQL para QA · exercício independente de conciliação de pedidos em PostgreSQL](docs/sql/README.md)
+- [API de pedidos · duplicidade, contrato JSON Schema e smoke de desempenho k6 em loopback](docs/api-pedidos/qualidade.md)
 
 ## Cobertura atual
 
@@ -28,7 +29,7 @@ Projeto independente de testes com **Playwright e TypeScript**, voltado à quali
 | --- | --- |
 | Login | Acesso válido, usuário bloqueado e credenciais inválidas |
 | Carrinho | Inclusão de um produto, inclusão de vários produtos e remoção do último item |
-| Checkout | Confirmação da compra (TC07) e revisão de itens e totais antes de finalizar (TC14) |
+| Checkout | Confirmação da compra (TC07), campos obrigatórios com recuperação (TC09–TC11) e revisão de itens e totais antes de finalizar (TC14) |
 | Inventário | Ordenação por preço crescente |
 | API independente | GET de posts, POST, PUT e DELETE no JSONPlaceholder |
 
@@ -46,6 +47,7 @@ npm test
 
 ```bash
 npm run test:e2e -- --grep TC14  # somente revisão do checkout
+npm run test:e2e -- --grep 'TC09|TC10|TC11'  # campos obrigatórios
 npm run test:e2e   # somente E2E do SauceDemo
 npm run test:api   # somente API do JSONPlaceholder
 npm run test:list # lista os testes sem executá-los
@@ -85,6 +87,10 @@ tests/API/           exemplos independentes de API
 utils/               utilitários de apoio
 playwright.config.ts configuração de execução e relatórios
 ```
+
+## Evolução assistida
+
+Os cenários TC09–TC11 e os novos exercícios da API de pedidos foram implementados com auxílio de IA. Os resultados devem ser interpretados pelas execuções correspondentes no CI, e os estudos revisados e praticados pelo autor. O teste k6 é local, não representa desempenho do SauceDemo nem de produção.
 
 ## Autor
 
