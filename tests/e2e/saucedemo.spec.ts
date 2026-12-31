@@ -113,6 +113,53 @@ test.describe('SauceDemo - Testes de Automação', () => {
     }
   });
 
+  // TC09–TC11: cada campo é validado separadamente, em um contexto novo.
+  const checkoutObrigatorios = [
+    { id: 'TC09', campo: 'firstName', erro: 'Error: First Name is required' },
+    { id: 'TC10', campo: 'lastName', erro: 'Error: Last Name is required' },
+    { id: 'TC11', campo: 'postalCode', erro: 'Error: Postal Code is required' },
+  ] as const;
+
+  for (const { id, campo, erro } of checkoutObrigatorios) {
+    test(`${id} - Bloquear checkout sem ${campo} e permitir correção`, async ({ page }) => {
+      const produto = 'Sauce Labs Backpack';
+      const dados = { firstName: 'Cliente', lastName: 'Teste', postalCode: '12345-678' };
+      await loginPage.login(validUser.username, validUser.password);
+      await expect(page).toHaveURL(/\/inventory\.html$/);
+      const itemInventario = page.locator('.inventory_item').filter({
+        has: page.getByText(produto, { exact: true }),
+      });
+      await expect(itemInventario).toHaveCount(1);
+      const preco = await itemInventario.locator('.inventory_item_price').innerText();
+      await inventoryPage.addProductToCart(produto);
+      await inventoryPage.goToCart();
+      await expect(page).toHaveURL(/\/cart\.html$/);
+      await cartPage.proceedToCheckout();
+      await expect(page).toHaveURL(/\/checkout-step-one\.html$/);
+      const formulario = { ...dados, [campo]: '' };
+      await cartPage.fillCheckoutInfo(formulario.firstName, formulario.lastName, formulario.postalCode);
+
+      await expect(page).toHaveURL(/\/checkout-step-one\.html$/);
+      await expect(page.locator('[data-test="error"]')).toHaveText(erro);
+      await expect(page.locator('[data-test="finish"]')).not.toBeVisible();
+
+      // Hipótese de UX observada na sessão manual: preservar os outros campos.
+      for (const chave of ['firstName', 'lastName', 'postalCode'] as const) {
+        await expect(page.locator(`[data-test="${chave}"]`)).toHaveValue(formulario[chave]);
+      }
+
+      // Corrige exclusivamente o campo em falta; não preenche novamente os demais.
+      await page.locator(`[data-test="${campo}"]`).fill(dados[campo]);
+      await page.locator('[data-test="continue"]').click();
+      await expect(page).toHaveURL(/\/checkout-step-two\.html$/);
+      await expect(cartPage.cartItems).toHaveCount(1);
+      await expect(cartPage.cartItems.locator('.inventory_item_name')).toHaveText(produto);
+      await expect(cartPage.cartItems.locator('.cart_quantity')).toHaveText('1');
+      await expect(cartPage.cartItems.locator('.inventory_item_price')).toHaveText(preco);
+      await expect(page.locator('[data-test="finish"]')).toBeEnabled();
+    });
+  }
+
   test('TC14 - Revisar produtos e total antes de finalizar', async ({ page }) => {
     function centavos(texto: string, campo: string, prefixo = ''): number {
       const valor = texto.trim();
