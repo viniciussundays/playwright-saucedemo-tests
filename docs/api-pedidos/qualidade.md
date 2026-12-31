@@ -54,6 +54,23 @@ k6 run --summary-export performance.json performance.js
 
 Encerre a API, abra o arquivo SQLite informado pelo processo e confira a contagem e a integridade dos registros. O [workflow](../../.github/workflows/pedidos-qualidade.yml) automatiza execução contra banco novo, comparação com as 30 referências esperadas e publicação temporária de resumo JSON e log HTTP. O teste reprova se um threshold não for atingido.
 
-## Evidência de execução
+## Evidência de execução · 31/12/2026
 
-[Consultar os jobs e artefatos do GitHub Actions](https://github.com/viniciussundays/playwright-saucedemo-tests/actions/workflows/pedidos-qualidade.yml). Os números acima são critérios esperados; os logs da execução correspondente são a evidência dos resultados observados. Não confundir este exercício com experiência profissional.
+A [revisão testada](https://github.com/viniciussundays/playwright-saucedemo-tests/commit/6f7a7e7dbb7a68d94ed195ac7034e48b58499293) foi executada no Ubuntu 24.04 pelo GitHub Actions, com os jobs contrato e desempenho aprovados na [execução 52973302749](https://github.com/viniciussundays/playwright-saucedemo-tests/actions/runs/52973302749). Os dois testes HTTP/SQLite passaram em 0,222 s, incluindo verificação de schema por status e preservação do pedido após dois conflitos.
+
+| Métrica k6 v0.57.0 | Observado |
+|---|---:|
+| Usuários virtuais | 3 |
+| Iterações concluídas | 30 |
+| Requisições | 60 |
+| Checks | 120/120 (100%) |
+| Falhas HTTP | 0/60 (0%) |
+| p95 global | 16,76 ms |
+| p95 POST | 36,32 ms |
+| p95 GET | 2,73 ms |
+
+Todos os thresholds propostos foram atendidos. O SQLite aberto em modo leitura após encerrar a API continha 30 referências distintas com os valores exatos. O [artefato k6-performance-summary](https://github.com/viniciussundays/playwright-saucedemo-tests/actions/runs/52973302749/artifacts/18332693050) reúne resumo e log HTTP (retenção de 30 dias). As medições são apenas do smoke curto e local, não SLA ou benchmark de produção.
+
+Na mesma revisão, a [execução Playwright 52973302634](https://github.com/viniciussundays/playwright-saucedemo-tests/actions/runs/52973302634) concluiu 16/16 testes (12 E2E no Chromium e quatro API JSONPlaceholder), incluindo TC09–TC11, em 11,0 s. [Relatório HTML](https://github.com/viniciussundays/playwright-saucedemo-tests/actions/runs/52973302634/artifacts/18333451233) disponível por 30 dias. Essas suítes são independentes. Não somar seus números aos dez casos da matriz Postman como se fossem a mesma execução.
+
+[Consultar novas execuções de pedidos](https://github.com/viniciussundays/playwright-saucedemo-tests/actions/workflows/pedidos-qualidade.yml). Não confundir estes resultados com experiência profissional.
