@@ -22,6 +22,7 @@ Projeto independente de testes com **Playwright e TypeScript**, voltado à quali
 - [Postman e Newman · API local independente de pedidos com persistência em SQLite](docs/api-pedidos/README.md)
 - [SQL para QA · exercício independente de conciliação de pedidos em PostgreSQL](docs/sql/README.md)
 - [API de pedidos · duplicidade, contrato JSON Schema e smoke de desempenho k6 em loopback](docs/api-pedidos/qualidade.md)
+- [Laboratório de diagnóstico · correlação de HTTP e logs JSON, validação em SQLite](docs/api-pedidos/diagnostico.md)
 
 ## Cobertura atual
 

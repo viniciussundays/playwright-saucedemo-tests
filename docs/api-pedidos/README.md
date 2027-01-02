@@ -14,6 +14,10 @@ A matriz usa o Postman CLI e verifica a precedência das regras, os limites da q
 
 [Consultar casos, critérios e reprodução da suíte HTTP, JSON Schema e smoke k6](qualidade.md). A coleção original e a matriz de dez casos permanecem inalteradas e seus resultados históricos devem ser apresentados separadamente.
 
+## Laboratório complementar de diagnóstico
+
+[Correlacionar respostas HTTP e logs JSON, verificar persistência em SQLite e testar ausência de dados sensíveis no log](diagnostico.md). Usa uma variante independente da API; não altera as coleções existentes.
+
 ## O que a coleção verifica
 
 Dois cadernos de 1.250 centavos e três canetas de 175 centavos somam **3.025 centavos**. O segundo pedido muda a referência e informa um centavo a mais. Cada POST gera uma referência nova e o GET seguinte usa essa mesma referência.

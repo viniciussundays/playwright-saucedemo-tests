@@ -1,0 +1,44 @@
+name: Pedidos - diagnostico por logs, HTTP e SQLite
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/api-pedidos/api.py'
+      - 'docs/api-pedidos/api_observavel.py'
+      - 'docs/api-pedidos/test_diagnostico.py'
+      - '.github/workflows/pedidos-diagnostico.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'docs/api-pedidos/api.py'
+      - 'docs/api-pedidos/api_observavel.py'
+      - 'docs/api-pedidos/test_diagnostico.py'
+      - '.github/workflows/pedidos-diagnostico.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  diagnostico:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: docs/api-pedidos
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validar correlação e persistência da API local
+        env:
+          QA_EVIDENCIAS_DIR: ${{ runner.temp }}/qa-diagnostico-evidencias
+        run: python -m unittest -v test_diagnostico
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: qa-diagnostico-evidencias
+          path: ${{ runner.temp }}/qa-diagnostico-evidencias/
+          if-no-files-found: error
+          retention-days: 30
